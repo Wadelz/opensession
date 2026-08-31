@@ -1,0 +1,386 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Open Session",
+    "output": "opensession.architecture.html",
+    "quality_profile": "showcase",
+    "repository": {
+      "url": "https://github.com/Wadelz/opensession",
+      "revision": "f990c21a84e40e3ed7fc1619d058e44afc028e78"
+    },
+    "views": [
+      {
+        "id": "request-path",
+        "label": "A session starts",
+        "focus": [
+          "clients",
+          "gateway",
+          "executor",
+          "runhost",
+          "engine"
+        ],
+        "note": "The gateway keeps the sockets; launch policy and the model turn live outside it."
+      },
+      {
+        "id": "authority",
+        "label": "Who owns a session",
+        "focus": [
+          "gateway",
+          "kernel",
+          "catalog",
+          "actorDb"
+        ],
+        "note": "One kernel actor serializes every command for one session id."
+      },
+      {
+        "id": "placement",
+        "label": "Where the work lands",
+        "focus": [
+          "gateway",
+          "sandbox",
+          "engine",
+          "worktree"
+        ],
+        "note": "A code session edits a git worktree, unless a sandbox stands in for the host."
+      }
+    ]
+  },
+  "components": [
+    {
+      "id": "clients",
+      "type": "external",
+      "label": "Clients",
+      "sublabel": "web, phone, Mac, iOS",
+      "tag": "and a Chrome extension",
+      "pos": [
+        60,
+        300
+      ],
+      "size": [
+        190,
+        84
+      ],
+      "sources": [
+        {
+          "path": "CLIENTS.md"
+        }
+      ]
+    },
+    {
+      "id": "agents",
+      "type": "messagebus",
+      "label": "Agents",
+      "sublabel": "Slack, Linear, Plain",
+      "tag": "GitHub as well",
+      "pos": [
+        60,
+        520
+      ],
+      "size": [
+        190,
+        84
+      ],
+      "sources": [
+        {
+          "path": "packages/core/opensession-server/src/agents/types.ts"
+        }
+      ]
+    },
+    {
+      "id": "kernel",
+      "type": "backend",
+      "label": "SessionKernel",
+      "sublabel": "one owner per session",
+      "tag": "serial mailbox",
+      "pos": [
+        385,
+        80
+      ],
+      "size": [
+        190,
+        84
+      ],
+      "sources": [
+        {
+          "path": "docs/session-kernel-architecture.md"
+        },
+        {
+          "path": "packages/core/opensession-server/src/server/session-kernel/actor-service.ts"
+        }
+      ]
+    },
+    {
+      "id": "gateway",
+      "type": "backend",
+      "label": "Gateway",
+      "sublabel": "HTTP, sockets, runs",
+      "pos": [
+        385,
+        300
+      ],
+      "size": [
+        190,
+        84
+      ],
+      "sources": [
+        {
+          "path": "packages/core/opensession-server/opensession.ts"
+        },
+        {
+          "path": "packages/core/opensession-server/src/server/ws-handlers.ts"
+        }
+      ]
+    },
+    {
+      "id": "sandbox",
+      "type": "cloud",
+      "label": "Sandbox",
+      "sublabel": "provider environment",
+      "pos": [
+        385,
+        520
+      ],
+      "size": [
+        190,
+        84
+      ],
+      "sources": [
+        {
+          "path": "docs/self-hosting-sandboxes.md"
+        }
+      ]
+    },
+    {
+      "id": "catalog",
+      "type": "database",
+      "label": "Placement catalog",
+      "sublabel": "routes and wake index",
+      "pos": [
+        710,
+        80
+      ],
+      "size": [
+        190,
+        84
+      ],
+      "sources": [
+        {
+          "path": "adrs/per-session-actor-host-placement.md"
+        }
+      ]
+    },
+    {
+      "id": "executor",
+      "type": "backend",
+      "label": "Executor",
+      "sublabel": "executor.sock, 0600",
+      "pos": [
+        710,
+        300
+      ],
+      "size": [
+        190,
+        84
+      ],
+      "sources": [
+        {
+          "path": "docs/executor-architecture.md"
+        },
+        {
+          "path": "packages/core/opensession-server/src/executor/main.ts"
+        }
+      ]
+    },
+    {
+      "id": "worktree",
+      "type": "database",
+      "label": "Git worktree",
+      "sublabel": "one per code session",
+      "pos": [
+        710,
+        520
+      ],
+      "size": [
+        190,
+        84
+      ],
+      "sources": [
+        {
+          "path": "docs/worktrees.md"
+        }
+      ]
+    },
+    {
+      "id": "actorDb",
+      "type": "database",
+      "label": "Session database",
+      "sublabel": "one SQLite per session",
+      "pos": [
+        1035,
+        80
+      ],
+      "size": [
+        190,
+        84
+      ],
+      "sources": [
+        {
+          "path": "adrs/per-session-actor-host-placement.md"
+        }
+      ]
+    },
+    {
+      "id": "runhost",
+      "type": "backend",
+      "label": "Run host",
+      "sublabel": "detached systemd unit",
+      "pos": [
+        1035,
+        300
+      ],
+      "size": [
+        190,
+        84
+      ],
+      "sources": [
+        {
+          "path": "packages/core/opensession-server/src/runner-host/host.ts"
+        }
+      ]
+    },
+    {
+      "id": "engine",
+      "type": "external",
+      "label": "Pi engine",
+      "sublabel": "Claude, Codex, APIs",
+      "pos": [
+        1035,
+        520
+      ],
+      "size": [
+        190,
+        84
+      ],
+      "sources": [
+        {
+          "path": "packages/core/opensession-server/src/server/run-session.ts"
+        }
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Loopback only, bearer on every /rpc",
+      "wraps": [
+        "kernel",
+        "catalog",
+        "actorDb"
+      ]
+    },
+    {
+      "kind": "security-group",
+      "label": "Runner policy: minimal environment, MCP allowlist",
+      "wraps": [
+        "runhost",
+        "engine"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "client-traffic",
+      "from": "clients",
+      "to": "gateway",
+      "label": "HTTP and sockets",
+      "variant": "emphasis"
+    },
+    {
+      "id": "agent-intake",
+      "from": "agents",
+      "to": "gateway",
+      "label": "events open sessions"
+    },
+    {
+      "id": "kernel-rpc",
+      "from": "gateway",
+      "to": "kernel",
+      "label": "authenticated RPC"
+    },
+    {
+      "id": "placement-lookup",
+      "from": "kernel",
+      "to": "catalog",
+      "label": "placement lookup"
+    },
+    {
+      "id": "one-db",
+      "from": "catalog",
+      "to": "actorDb",
+      "label": "routes each session"
+    },
+    {
+      "id": "launch-policy",
+      "from": "gateway",
+      "to": "executor",
+      "label": "executor.sock"
+    },
+    {
+      "id": "spec-launch",
+      "from": "executor",
+      "to": "runhost",
+      "label": "a persisted spec"
+    },
+    {
+      "id": "model-turn",
+      "from": "runhost",
+      "to": "engine",
+      "label": "one turn",
+      "labelDy": 80
+    },
+    {
+      "id": "edits-code",
+      "from": "engine",
+      "to": "worktree",
+      "label": "edits the branch"
+    },
+    {
+      "id": "isolated-run",
+      "from": "gateway",
+      "to": "sandbox",
+      "label": "instead of the host",
+      "variant": "dashed",
+      "labelDy": 80
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Front door",
+      "items": [
+        "One gateway serves five clients",
+        "Slack, Linear, Plain and GitHub",
+        "Sessions start with nobody typing"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "Authority",
+      "items": [
+        "One actor owns each session",
+        "The catalog routes to its database",
+        "No full-fleet SQLite fanout"
+      ]
+    },
+    {
+      "dot": "violet",
+      "title": "Where work runs",
+      "items": [
+        "The executor launches a fixed spec",
+        "A code session edits a worktree",
+        "A sandbox can stand in for the host"
+      ]
+    }
+  ]
+}
